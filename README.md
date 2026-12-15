@@ -1,0 +1,58 @@
+# mcp-suite common
+
+`thevoscache/mcp-suite-common`: the parts every mcp-suite tool shares. Part of the mcp-suite workspace
+(`theVosCache/mcp-suite-workspace`, plan in its `docs/plan/packages.md`).
+
+| Part | Class | What |
+|---|---|---|
+| Tool | `Tool` | Who the tool is: name, display name, `.env` prefix, home folder, release repository and asset. |
+| Safe writes | `Support\AtomicFile` | Write through a temporary file and a rename; the temporary file has its final mode before any content (private by default: 0600 files, 0700 folders). |
+| Home folder | `Home\ToolHome`, `Home\HomeFolder`, `Home\PharEnvironment` | `~/.<tool>` in the PHAR, `storage/<tool>` in a checkout, `<TOOL>_HOME` overrides; the PHAR reads its `.env` from the home. |
+| Version | `Version\Version`, `Version\BuildNumber`, `Version\BuildPlanner`, `build` | Semver with the date rule as build number: `0.4.0+2026.12.16.3`, between releases `0.4.1-dev+…`. |
+| Self-update | `Update\SelfUpdater`, `Update\GithubReleaseStrategy`, `self-update` | The latest GitHub release, SHA-256 checked, only newer; sudo only for the last step; a hook after the swap. |
+| Local time | `Time\LocalTime` | Times shown in the user's zone: `<TOOL>_TIMEZONE`, else `TZ`, else `/etc/localtime`, else UTC. Display only. |
+| Setup | `Setup\*`, `setup`, `Console\GuardsSetup` | The settings a tool declares, the `.env` in the home (0600), the tool's own step, then `<TOOL>_SETUP_EXECUTED=true`; commands refused until then. |
+
+## Use it in a tool
+
+`composer.json` (the repository is private on GitHub; a `path` repository while working on both):
+
+```json
+"repositories": [
+    {"type": "vcs", "url": "git@github.com:theVosCache/mcp-suite-package-common.git"}
+],
+"require": {"thevoscache/mcp-suite-common": "^0.1"}
+```
+
+The tool's service provider, in `register()`:
+
+```php
+$this->app->instance(Tool::class, new Tool('mcp-suite', displayName: 'mcp-suite', repository: 'theVosCache/mcp-suite', asset: 'mcp-suite'));
+$this->app->bind(SetupDefinition::class, GatewaySetup::class);   // its settings and its after-setup step
+$this->app->bind(AfterUpdate::class, StopServiceAfterUpdate::class); // optional
+```
+
+`bootstrap/app.php`, before `return $app;`:
+
+```php
+PharEnvironment::apply($app, new Tool('mcp-suite'));
+$app->singleton(Illuminate\Contracts\Console\Kernel::class, App\Console\Kernel::class); // a Kernel that `use GuardsSetup;`
+```
+
+`config/commands.php`: remove Laravel Zero's own `self-update` (`LaravelZero\Framework\Components\Updater\SelfUpdateCommand`)
+from the list, so the package's command is the one that runs.
+
+The package's service provider is discovered by Laravel (`extra.laravel.providers`). It does nothing until the tool
+binds its `Tool`; then it gives `HomeFolder`, sets the display zone, and registers `build`, `setup` and (with a
+repository and asset) `self-update`.
+
+## Develop
+
+```bash
+composer install
+./vendor/bin/pest
+./vendor/bin/pint
+```
+
+Tests run on PHP 8.3, 8.4 and 8.5 (CI); `composer.json` pins the platform to 8.3.0, so the lock file only holds
+packages that run on 8.3.
