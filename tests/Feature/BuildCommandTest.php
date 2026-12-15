@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Carbon;
+use TheVosCache\McpSuite\Common\Time\LocalTime;
 use TheVosCache\McpSuite\Common\Tool;
 use TheVosCache\McpSuite\Common\Version\BuildRunner;
 use TheVosCache\McpSuite\Common\Version\GitDescribe;
@@ -87,4 +88,14 @@ it('keeps the build number when the build failed', function () {
     $this->artisan('build')->assertFailed();
 
     expect(file_exists($this->builds.'/.build-number'))->toBeFalse();
+});
+
+it('numbers a build by the local date, not the UTC date', function () {
+    LocalTime::use('Europe/Amsterdam');
+    Carbon::setTestNow(Carbon::parse('2026-12-15 23:30:00', 'UTC'));
+
+    $this->artisan('build')->assertSuccessful();
+
+    expect($this->runner->built)->toBe(['0.4.1-dev+2026.12.16.1']);
+    LocalTime::reset();
 });

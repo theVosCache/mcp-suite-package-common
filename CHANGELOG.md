@@ -5,6 +5,14 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-16
+
+### Fixed
+- `build` numbers a build by the user's local date instead of the UTC date (just after midnight it used yesterday).
+
+### Changed
+- README: Laravel Zero does not discover package providers; a tool lists `CommonServiceProvider` in `config/app.php`.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
@@ -16,5 +24,6 @@ versions follow [semantic versioning](https://semver.org/).
 - `LocalTime` with the zone from `<TOOL>_TIMEZONE`.
 - The setup flow (`Setting`, `SetupDefinition`, `EnvFile`, `SetupGuard`, `GuardsSetup`, the `setup` command).
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.1...HEAD
+[0.1.1]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/theVosCache/mcp-suite-package-common/releases/tag/0.1.0

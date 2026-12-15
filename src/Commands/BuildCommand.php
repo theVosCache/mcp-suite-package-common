@@ -7,6 +7,7 @@ namespace TheVosCache\McpSuite\Common\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use TheVosCache\McpSuite\Common\Support\AtomicFile;
+use TheVosCache\McpSuite\Common\Time\LocalTime;
 use TheVosCache\McpSuite\Common\Tool;
 use TheVosCache\McpSuite\Common\Version\BuildPlanner;
 use TheVosCache\McpSuite\Common\Version\BuildRunner;
@@ -28,7 +29,7 @@ final class BuildCommand extends Command
         $numberFile = (string) $this->laravel->make('mcp-suite-common.builds_path').DIRECTORY_SEPARATOR.'.build-number';
         $lastBuild = is_file($numberFile) ? trim((string) file_get_contents($numberFile)) : null;
 
-        $version = BuildPlanner::version($git->latestTag(), $git->exactTag(), $git->isClean(), $lastBuild, Carbon::now());
+        $version = BuildPlanner::version($git->latestTag(), $git->exactTag(), $git->isClean(), $lastBuild, Carbon::now()->setTimezone(LocalTime::zone()));
         $this->line("Building {$tool->displayName} {$version->display()}…");
 
         $code = $runner->build($version);
