@@ -48,7 +48,13 @@ from the list, so the package's command is the one that runs.
 display zone, and registers `build`, `setup` and (with a repository and asset) `self-update`.
 
 The build number's date is the user's local date (`LocalTime`), not UTC. The last number is kept in
-`builds/.build-number`.
+`builds/.build-number`. Commit that file, so a build on another machine or in CI continues the count. A tool that
+ignores its PHARs ignores the folder's contents, not the file:
+
+```gitignore
+/builds/*
+!/builds/.build-number
+```
 
 ## Develop
 
