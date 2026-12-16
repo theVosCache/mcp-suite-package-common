@@ -17,6 +17,9 @@ abstract class TestCase extends BaseTestCase
     /** @var array<string, string> */
     public static array $environment = [];
 
+    /** @var list<class-string> providers a test adds after the package's own, as a tool's later providers */
+    public static array $laterProviders = [];
+
     protected function tearDown(): void
     {
         $keys = array_keys(self::$environment);
@@ -30,13 +33,14 @@ abstract class TestCase extends BaseTestCase
         }
         self::$tool = null;
         self::$environment = [];
+        self::$laterProviders = [];
 
         parent::tearDown();
     }
 
     protected function getPackageProviders($app): array
     {
-        return [CommonServiceProvider::class];
+        return [CommonServiceProvider::class, ...self::$laterProviders];
     }
 
     protected function defineEnvironment($app): void

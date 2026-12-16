@@ -54,11 +54,13 @@ final class CommonServiceProvider extends ServiceProvider
         LocalTime::configure(is_string($zone) ? $zone : null);
 
         if ($this->app->runningInConsole()) {
-            $this->commands(array_values(array_filter([
-                BuildCommand::class,
-                SetupCommand::class,
-                $tool->repository !== null && $tool->asset !== null ? SelfUpdateCommand::class : null,
-            ])));
+            $this->commands([BuildCommand::class, SetupCommand::class]);
+
+            // Laravel Zero's updater registers its own `self-update` in a PHAR, after the tool's providers booted;
+            // the later one wins a name, so this one is added once every provider has booted.
+            if ($tool->repository !== null && $tool->asset !== null) {
+                $this->app->booted(fn () => $this->commands([SelfUpdateCommand::class]));
+            }
         }
     }
 }

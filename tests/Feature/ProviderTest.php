@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\ServiceProvider;
+use Tests\TestCase;
+use TheVosCache\McpSuite\Common\Commands\SelfUpdateCommand;
 use TheVosCache\McpSuite\Common\Home\HomeFolder;
 use TheVosCache\McpSuite\Common\Time\LocalTime;
 use TheVosCache\McpSuite\Common\Tool;
@@ -32,4 +36,30 @@ it('sets the display zone from <TOOL>_TIMEZONE', function () {
 
     expect(LocalTime::zone()->getName())->toBe('Asia/Tokyo')
         ->and(config('app.timezone'))->toBe('UTC');
+});
+
+/** Laravel Zero's own self-update, which its updater registers in a PHAR after the tool's providers booted. */
+final class FrameworkSelfUpdate extends Command
+{
+    protected $signature = 'self-update';
+
+    public function handle(): int
+    {
+        return self::SUCCESS;
+    }
+}
+
+final class FrameworkUpdaterProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        $this->commands([FrameworkSelfUpdate::class]);
+    }
+}
+
+it('keeps its self-update when the framework registers one of the same name later', function () {
+    TestCase::$laterProviders = [FrameworkUpdaterProvider::class];
+    useTool(new Tool('demo', repository: 'theVosCache/demo', asset: 'demo'));
+
+    expect(Artisan::all()['self-update'])->toBeInstanceOf(SelfUpdateCommand::class);
 });
