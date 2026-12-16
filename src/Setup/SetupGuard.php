@@ -14,7 +14,7 @@ use TheVosCache\McpSuite\Common\Tool;
 final class SetupGuard
 {
     /** Commands that always run, also before setup. */
-    public const ALWAYS = ['setup', 'list', 'help', 'completion', '_complete', 'self-update', 'build', 'app:build'];
+    public const ALWAYS = ['setup', 'list', 'help', 'completion', '_complete', 'self-update', 'selfupdate', 'build', 'app:build'];
 
     public function __construct(private readonly Tool $tool, private readonly SetupDefinition $definition) {}
 

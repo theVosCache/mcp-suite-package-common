@@ -45,7 +45,7 @@ from the list, so the package's command is the one that runs.
 `config/app.php`: Laravel Zero does not discover package providers, so list it:
 `TheVosCache\McpSuite\Common\CommonServiceProvider::class` (a full Laravel app discovers it through
 `extra.laravel.providers`). It does nothing until the tool binds its `Tool`; then it gives `HomeFolder`, sets the
-display zone, and registers `build`, `setup` and (with a repository and asset) `self-update`.
+display zone, and registers `build`, `setup` and (with a repository and asset) `self-update` (also `selfupdate`).
 
 The build number's date is the user's local date (`LocalTime`), not UTC. The last number is kept in
 `builds/.build-number`. Commit that file, so a build on another machine or in CI continues the count. A tool that

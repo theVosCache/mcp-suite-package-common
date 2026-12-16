@@ -44,6 +44,7 @@ it('blocks every command but the harmless ones until setup ran', function () {
         ->and($guard->blocks('list'))->toBeFalse()
         ->and($guard->blocks('help'))->toBeFalse()
         ->and($guard->blocks('self-update'))->toBeFalse()
+        ->and($guard->blocks('selfupdate'))->toBeFalse()
         ->and($guard->blocks('build'))->toBeFalse()
         ->and($guard->blocks('make:command'))->toBeFalse()
         ->and($guard->blocks('demo:hello'))->toBeFalse()

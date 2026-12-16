@@ -61,5 +61,6 @@ it('keeps its self-update when the framework registers one of the same name late
     TestCase::$laterProviders = [FrameworkUpdaterProvider::class];
     useTool(new Tool('demo', repository: 'theVosCache/demo', asset: 'demo'));
 
-    expect(Artisan::all()['self-update'])->toBeInstanceOf(SelfUpdateCommand::class);
+    expect(Artisan::all()['self-update'])->toBeInstanceOf(SelfUpdateCommand::class)
+        ->and(Artisan::all()['selfupdate'])->toBeInstanceOf(SelfUpdateCommand::class);
 });

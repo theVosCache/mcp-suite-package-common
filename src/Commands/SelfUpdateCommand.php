@@ -19,6 +19,9 @@ final class SelfUpdateCommand extends Command
 {
     protected $signature = 'self-update';
 
+    /** @var list<string> */
+    protected $aliases = ['selfupdate'];
+
     protected $description = 'Update to the latest release on GitHub';
 
     public function handle(Tool $tool, SelfUpdater $updater): int

@@ -5,6 +5,11 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-16
+
+### Added
+- `selfupdate`, without the dash, runs `self-update` too (and is allowed before setup).
+
 ## [0.1.2] - 2026-12-16
 
 ### Fixed
