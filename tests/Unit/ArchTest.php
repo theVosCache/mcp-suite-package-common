@@ -25,3 +25,18 @@ it('has strict types in every PHP file, tests included', function () {
 
     expect($missing)->toBe([]);
 });
+
+it('names no tool in its code', function () {
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2).'/src', FilesystemIterator::SKIP_DOTS));
+    $found = [];
+    foreach ($files as $file) {
+        $code = strtolower((string) file_get_contents($file->getPathname()));
+        foreach (['mcp-gateway', 'togglmultitimer', 'aibus', 'mdvrc'] as $tool) {
+            if (str_contains($code, $tool)) {
+                $found[] = basename($file->getPathname()).': '.$tool;
+            }
+        }
+    }
+
+    expect($found)->toBe([]);
+});

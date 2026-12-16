@@ -5,6 +5,15 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+### Added
+- `Secrets\SecretStore`: a tool's secrets in `secrets.json`, each value encrypted with libsodium
+  XChaCha20-Poly1305 (its name as additional data), the key in `secret.key` (0600), made by the first secret and
+  never made over secrets that need an older key. `set`, `get`, `has`, `forget`, `names`, `list` (names, when set,
+  the last four characters only), `wipe`; `SecretStore::inFolder()` for a home folder. Moved here from the gateway.
+- Requires the `sodium` extension.
+
 ## [0.1.3] - 2026-12-16
 
 ### Added
@@ -36,7 +45,9 @@ versions follow [semantic versioning](https://semver.org/).
 - `LocalTime` with the zone from `<TOOL>_TIMEZONE`.
 - The setup flow (`Setting`, `SetupDefinition`, `EnvFile`, `SetupGuard`, `GuardsSetup`, the `setup` command).
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.2...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.3...0.2.0
+[0.1.3]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.2...0.1.3
 [0.1.2]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.1...0.1.2
 [0.1.1]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/theVosCache/mcp-suite-package-common/releases/tag/0.1.0

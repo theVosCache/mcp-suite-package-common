@@ -5,6 +5,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.3",
+        "ext-sodium": "*",
         "illuminate/console": "^13.0",
         "illuminate/support": "^13.0",
         "laravel-zero/phar-updater": "^1.4"
