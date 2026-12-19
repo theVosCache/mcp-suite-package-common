@@ -1,7 +1,7 @@
 # mcp-suite common
 
 `thevoscache/mcp-suite-common`: the parts every mcp-suite tool shares. Part of the mcp-suite workspace
-(`theVosCache/mcp-suite-workspace`, plan in its `docs/plan/packages.md`).
+(`theVosCache/mcp-suite-workspace`, plan in its `docs/packages/plan/packages.md`).
 
 | Part | Class | What |
 |---|---|---|
