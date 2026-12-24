@@ -5,6 +5,8 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Added
 - `Sqlite\Database`: a tool's private SQLite database, with rows as arrays, transactions and the schema as numbered steps
   in code (`migrate()`). A database made by a newer version is left alone (`DatabaseTooNew`). A tool that uses it requires
