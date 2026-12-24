@@ -7,6 +7,8 @@
 |---|---|---|
 | Tool | `Tool` | Who the tool is: name, display name, `.env` prefix, home folder, release repository and asset. |
 | Safe writes | `Support\AtomicFile` | Write through a temporary file and a rename; the temporary file has its final mode before any content (private by default: 0600 files, 0700 folders). |
+| Database | `Sqlite\Database` | A private SQLite file for the one process that owns the data: prepared statements, transactions, the schema as numbered steps in code. Needs `ext-pdo_sqlite` in the tool. |
+| Log | `Support\LogFile` | A private log file, one line per entry, started again past a maximum size. |
 | Secrets | `Secrets\SecretStore` | Secrets encrypted at rest with libsodium in `secrets.json`, the key in `secret.key` (both 0600); `SecretStore::inFolder($home, '<tool>')`. A value is never logged or shown; only the last four characters are listed. |
 | Home folder | `Home\ToolHome`, `Home\HomeFolder`, `Home\PharEnvironment` | `~/.<tool>` in the PHAR, `storage/<tool>` in a checkout, `<TOOL>_HOME` overrides; the PHAR reads its `.env` from the home. |
 | Version | `Version\Version`, `Version\BuildNumber`, `Version\BuildPlanner`, `build` | Semver with the date rule as build number: `0.4.0+2026.12.16.3`, between releases `0.4.1-dev+…`. |

@@ -5,6 +5,13 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `Sqlite\Database`: a tool's private SQLite database, with rows as arrays, transactions and the schema as numbered steps
+  in code (`migrate()`). A database made by a newer version is left alone (`DatabaseTooNew`). A tool that uses it requires
+  the `pdo_sqlite` extension itself.
+- `Support\LogFile`: a tool's private log file, one line per entry, started again past a maximum size; `tail()` and
+  `tailOf()` read the last lines.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

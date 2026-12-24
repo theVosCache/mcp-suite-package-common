@@ -10,6 +10,9 @@
         "illuminate/support": "^13.0",
         "laravel-zero/phar-updater": "^1.4"
     },
+    "suggest": {
+        "ext-pdo_sqlite": "For Sqlite\\Database"
+    },
     "autoload": {
         "psr-4": {
             "TheVosCache\\McpSuite\\Common\\": "src/"
