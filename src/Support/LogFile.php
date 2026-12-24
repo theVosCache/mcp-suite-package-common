@@ -6,11 +6,13 @@ namespace TheVosCache\McpSuite\Common\Support;
 
 /**
  * A tool's own log file (0600): one line per entry, with the time in UTC. Past its maximum size it is kept once as
- * `<name>.1` and started again. Logging never stops the tool: a line that cannot be written is lost. Never write a
+ * `<name>.1` and started again; `<name>.lock` keeps two writers apart. Logging never stops the tool: a line that cannot be written is lost. Never write a
  * secret or the parameters of a call.
  */
 final readonly class LogFile
 {
+    private const int TAIL_BYTES = 1_048_576;
+
     public function __construct(public string $path, private int $maxBytes = 5_000_000) {}
 
     public function write(string $line): void
@@ -49,8 +51,10 @@ final readonly class LogFile
     public function tail(int $lines): array
     {
         $now = self::tailOf($this->path, $lines);
+        // Not when this file was too big to read whole: then lines in between would be missing.
+        $whole = ! is_file($this->path) || filesize($this->path) <= self::TAIL_BYTES;
 
-        return [...self::tailOf($this->path.'.1', $lines - count($now)), ...$now];
+        return $whole ? [...self::tailOf($this->path.'.1', $lines - count($now)), ...$now] : $now;
     }
 
     /**
@@ -65,7 +69,7 @@ final readonly class LogFile
             return [];
         }
         $size = (int) @filesize($path);
-        $from = max(0, $size - 1_048_576);
+        $from = max(0, $size - self::TAIL_BYTES);
         $text = (string) @file_get_contents($path, false, null, $from);
         if ($from > 0) {
             // The first line is cut off somewhere in its middle; without an end in sight there is no whole line at all.

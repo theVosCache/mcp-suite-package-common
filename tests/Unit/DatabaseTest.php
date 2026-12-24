@@ -124,6 +124,14 @@ it('gives the real error when SQLite rolled back by itself', function () {
         $this->db->run("INSERT INTO things (name) VALUES ('a')");
         $this->db->run("INSERT OR ROLLBACK INTO things (name) VALUES ('a')");
     }))->toThrow(PDOException::class, 'UNIQUE');
+
+    // And the next transaction is a real one again.
+    expect(fn () => $this->db->transaction(function () {
+        $this->db->run("INSERT INTO things (name) VALUES ('b')");
+        throw new RuntimeException('stop');
+    }))->toThrow(RuntimeException::class, 'stop')
+        ->and($this->db->value('SELECT COUNT(*) FROM things'))->toBe(0)
+        ->and(fn () => $this->db->transaction(fn () => $this->db->migrate($this->steps)))->toThrow(LogicException::class);
 });
 
 it('makes an existing file private, and takes only files', function () {

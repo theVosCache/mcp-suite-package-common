@@ -6,6 +6,7 @@ namespace TheVosCache\McpSuite\Common\Sqlite;
 
 use Closure;
 use InvalidArgumentException;
+use LogicException;
 use PDO;
 use PDOException;
 use PDOStatement;
@@ -16,8 +17,8 @@ use Throwable;
 /**
  * A tool's SQLite database (0600), opened only by the one process that owns the tool's data. A thin layer over PDO:
  * prepared statements, rows as arrays, a transaction helper, and the schema as numbered steps in code (a PHAR cannot
- * list migration files). The step a database reached is its `user_version`. Values are bound by their type: true and
- * false as 1 and 0.
+ * list migration files). The step a database reached is its `user_version`. Whole numbers, booleans (as 1 and 0)
+ * and null are bound by their type, everything else as text: compare a decimal with `CAST(? AS REAL)`.
  */
 final readonly class Database
 {
@@ -124,7 +125,12 @@ final readonly class Database
             try {
                 $this->pdo->rollBack();
             } catch (PDOException) {
-                // SQLite rolled back by itself already (PHP 8.3 does not see that in inTransaction()).
+                // SQLite rolled back by itself already. PHP 8.3 does not see that, and would take every later transaction
+                // for a nested one: beginning and ending one outside PDO's knowledge sets that right.
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->exec('BEGIN');
+                    $this->pdo->rollBack();
+                }
             }
 
             throw $throwable;
@@ -149,6 +155,9 @@ final readonly class Database
     public function migrate(array $steps): int
     {
         $latest = $steps === [] ? 0 : max(array_keys($steps));
+        if ($this->pdo->inTransaction()) {
+            throw new LogicException('Schema steps do not run inside a transaction.');
+        }
         if ($steps !== [] && min(array_keys($steps)) < 1) {
             throw new InvalidArgumentException('Schema steps are numbered from 1.');
         }

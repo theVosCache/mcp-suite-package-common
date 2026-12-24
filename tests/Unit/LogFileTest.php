@@ -73,12 +73,21 @@ it('gives no half line of a line longer than what it reads', function () {
 
 it('loses no line when several processes write', function () {
     $path = temporaryFolder().'/busy.log';
-    $script = 'require $argv[1]; $log = new TheVosCache\McpSuite\Common\Support\LogFile($argv[2], 12000); for ($i = 0; $i < 100; $i++) { $log->write("{$argv[3]}-{$i}"); }';
+    $script = 'require $argv[1]; $log = new TheVosCache\McpSuite\Common\Support\LogFile($argv[2], 8000); for ($i = 0; $i < 100; $i++) { $log->write("{$argv[3]}-{$i}"); }';
     $processes = array_map(fn (int $number) => proc_open([PHP_BINARY, '-r', $script, dirname(__DIR__, 2).'/vendor/autoload.php', $path, (string) $number], [], $pipes), range(1, 4));
     foreach ($processes as $process) {
         proc_close($process);
     }
 
-    // 400 lines of about 28 bytes: started again at most once.
-    expect((new LogFile($path))->tail(1_000))->toHaveCount(400);
+    // 400 lines of about 28 bytes: started again once.
+    expect((new LogFile($path))->tail(1_000))->toHaveCount(400)
+        ->and(is_file($path.'.1'))->toBeTrue();
+});
+
+it('leaves no gap when the file is too big to read whole', function () {
+    $log = new LogFile(temporaryFolder().'/tool.log');
+    file_put_contents($log->path.'.1', "older\n");
+    file_put_contents($log->path, str_repeat(str_repeat('x', 99)."\n", 12_000));
+
+    expect($log->tail(20_000))->not->toContain('older');
 });
