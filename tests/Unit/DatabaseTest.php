@@ -76,5 +76,62 @@ it('leaves the database at the last whole step when one fails', function () {
 it('leaves a database of a newer version alone', function () {
     $this->db->migrate($this->steps);
 
-    expect(fn () => $this->db->migrate([1 => $this->steps[1]]))->toThrow(DatabaseTooNew::class, 'newer version');
+    expect(fn () => $this->db->migrate([1 => $this->steps[1]]))->toThrow(DatabaseTooNew::class, 'newer version')
+        ->and($this->db->step())->toBe(2)
+        ->and($this->db->rows('SELECT size FROM things'))->toBe([]);
+});
+
+it('finds booleans and numbers again', function () {
+    $this->db->migrate([1 => ['CREATE TABLE typed (name TEXT, flag INTEGER NOT NULL, size REAL, free)']]);
+    $this->db->run('INSERT INTO typed VALUES (:name, :flag, :size, :free)', ['name' => 'abc', 'flag' => false, 'size' => 1.5, 'free' => 7]);
+    $this->db->run('INSERT INTO typed VALUES (?, ?, ?, ?)', ['de', true, null, null]);
+
+    expect($this->db->rows('SELECT typeof(name) AS n, typeof(flag) AS f, typeof(size) AS s, typeof(free) AS x FROM typed'))->toBe([
+        ['n' => 'text', 'f' => 'integer', 's' => 'real', 'x' => 'integer'],
+        ['n' => 'text', 'f' => 'integer', 's' => 'null', 'x' => 'null'],
+    ])
+        ->and($this->db->value('SELECT name FROM typed WHERE flag = 0'))->toBe('abc')
+        ->and($this->db->value('SELECT name FROM typed WHERE length(name) > ?', [2]))->toBe('abc')
+        ->and($this->db->rows('SELECT flag FROM typed GROUP BY flag HAVING COUNT(*) < ?', [0]))->toBe([])
+        ->and($this->db->value('SELECT 1 AS id, 2 AS id'))->toBe(1);
+});
+
+it('acts on foreign keys, but not during a schema step', function () {
+    $tables = [
+        'CREATE TABLE parents (id INTEGER PRIMARY KEY)',
+        'CREATE TABLE children (parent INTEGER NOT NULL REFERENCES parents (id) ON DELETE CASCADE)',
+    ];
+    $this->db->migrate([1 => $tables]);
+    $this->db->run('INSERT INTO parents VALUES (1)');
+    $this->db->run('INSERT INTO children VALUES (1)');
+    expect(fn () => $this->db->run('INSERT INTO children VALUES (2)'))->toThrow(PDOException::class);
+
+    $anew = ['CREATE TABLE new (id INTEGER PRIMARY KEY, name TEXT)', 'INSERT INTO new (id) SELECT id FROM parents', 'DROP TABLE parents', 'ALTER TABLE new RENAME TO parents'];
+    $this->db->migrate([1 => $tables, 2 => $anew]);
+    expect($this->db->value('SELECT COUNT(*) FROM children'))->toBe(1)
+        ->and(fn () => $this->db->migrate([1 => $tables, 2 => $anew, 3 => ['DELETE FROM parents']]))->toThrow(RuntimeException::class, 'point to nothing')
+        ->and($this->db->step())->toBe(2)
+        ->and($this->db->value('SELECT COUNT(*) FROM parents'))->toBe(1);
+
+    $this->db->run('DELETE FROM parents');
+    expect($this->db->value('SELECT COUNT(*) FROM children'))->toBe(0);
+});
+
+it('gives the real error when SQLite rolled back by itself', function () {
+    $this->db->migrate($this->steps);
+
+    expect(fn () => $this->db->transaction(function () {
+        $this->db->run("INSERT INTO things (name) VALUES ('a')");
+        $this->db->run("INSERT OR ROLLBACK INTO things (name) VALUES ('a')");
+    }))->toThrow(PDOException::class, 'UNIQUE');
+});
+
+it('makes an existing file private, and takes only files', function () {
+    chmod($this->path, 0644);
+    Database::open($this->path);
+    clearstatcache();
+
+    expect(fileperms($this->path) & 0777)->toBe(0600)
+        ->and(fn () => Database::open(':memory:'))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => $this->db->migrate([['CREATE TABLE a (id INTEGER)']]))->toThrow(InvalidArgumentException::class);
 });

@@ -43,8 +43,10 @@ it('starts again past its maximum size and keeps the old file once', function ()
         $log->write($line);
     }
 
-    expect(implode(' ', $log->tail(9)))->toContain('third entry')->not->toContain('first entry')
-        ->and((string) file_get_contents($log->path.'.1'))->toContain('first entry');
+    expect((string) file_get_contents($log->path))->toContain('third entry')->not->toContain('first entry')
+        ->and((string) file_get_contents($log->path.'.1'))->toContain('first entry')
+        ->and(array_map(fn (string $line): string => substr($line, 23), $log->tail(9)))->toBe(['first entry', 'second entry', 'third entry'])
+        ->and($log->tail(1)[0])->toContain('third entry');
 });
 
 it('does not stop the tool when it cannot write', function () {
@@ -58,4 +60,25 @@ it('does not stop the tool when it cannot write', function () {
     }
 
     expect(is_file($file.'/tool.log'))->toBeFalse();
+});
+
+it('gives no half line of a line longer than what it reads', function () {
+    $path = temporaryFolder().'/long.log';
+    file_put_contents($path, str_repeat('x', 1_500_000));
+    expect(LogFile::tailOf($path, 5))->toBe([]);
+
+    file_put_contents($path, "\nlast\n", FILE_APPEND);
+    expect(LogFile::tailOf($path, 5))->toBe(['last']);
+});
+
+it('loses no line when several processes write', function () {
+    $path = temporaryFolder().'/busy.log';
+    $script = 'require $argv[1]; $log = new TheVosCache\McpSuite\Common\Support\LogFile($argv[2], 12000); for ($i = 0; $i < 100; $i++) { $log->write("{$argv[3]}-{$i}"); }';
+    $processes = array_map(fn (int $number) => proc_open([PHP_BINARY, '-r', $script, dirname(__DIR__, 2).'/vendor/autoload.php', $path, (string) $number], [], $pipes), range(1, 4));
+    foreach ($processes as $process) {
+        proc_close($process);
+    }
+
+    // 400 lines of about 28 bytes: started again at most once.
+    expect((new LogFile($path))->tail(1_000))->toHaveCount(400);
 });
