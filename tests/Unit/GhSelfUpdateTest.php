@@ -22,6 +22,9 @@ const GH_TOKEN_CALL = 'auth token --hostname github.com';
 const GH_LOOKUP_CALL = 'api --header Accept: application/vnd.github+json '.GH_LATEST;
 const GH_DOWNLOAD_CALL = 'api --header Accept: application/octet-stream '.GH_ASSET;
 
+/** What the user's shell may have set, and gh must not see. */
+const GH_FROM_THE_SHELL = ['GH_TOKEN', 'GITHUB_TOKEN', 'GH_HOST', 'GH_DEBUG', 'DEBUG', 'GH_FORCE_TTY', 'CLICOLOR_FORCE'];
+
 /** GitHub without a login, with the limit used up. */
 function limitReached(): HttpGet
 {
@@ -55,7 +58,7 @@ beforeEach(function () {
 
 afterEach(function () {
     $this->gh?->restore();
-    foreach (['GH_TOKEN', 'GITHUB_TOKEN', 'GH_HOST', 'GH_DEBUG', 'GH_FORCE_TTY'] as $name) {
+    foreach (GH_FROM_THE_SHELL as $name) {
         putenv($name);
     }
 });
@@ -179,7 +182,7 @@ it('sends gh only to the API of GitHub', function () {
 });
 
 it('keeps the user\'s own gh settings from getting in the way, and never lets gh ask', function () {
-    foreach (['GH_TOKEN', 'GITHUB_TOKEN', 'GH_HOST', 'GH_DEBUG', 'GH_FORCE_TTY'] as $name) {
+    foreach (GH_FROM_THE_SHELL as $name) {
         putenv("{$name}=from-the-shell");
     }
     $this->gh = (new FakeGh)->loggedIn('theVosCache', 'owner-token')->answers($this->release, $this->new);
