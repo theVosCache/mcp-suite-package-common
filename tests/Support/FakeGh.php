@@ -16,7 +16,7 @@ final class FakeGh
         # Waits for the end of the input, so a gh that could ask something would hang here.
         cat > /dev/null
         echo "$*" >> "$here/calls"
-        env | grep -E '^(GH_|GITHUB_|DEBUG|CLICOLOR|NO_COLOR)' | sort > "$here/environment-$1"
+        env | grep -E '^(GH_[A-Z_]+|GITHUB_TOKEN|DEBUG|CLICOLOR_FORCE|NO_COLOR)=' | sort > "$here/environment-$1"
         name=""
         case "$1 $2" in
             "auth token") [ "$5" = "--user" ] && name="token-$6" || name="token-active" ;;
