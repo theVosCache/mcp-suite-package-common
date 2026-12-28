@@ -22,6 +22,8 @@ final class GithubReleaseStrategy implements StrategyInterface
 
     private ?string $assetUrl = null;
 
+    private ?string $assetApiUrl = null;
+
     private ?string $digest = null;
 
     private ?string $latest = null;
@@ -60,6 +62,7 @@ final class GithubReleaseStrategy implements StrategyInterface
         foreach ($release['assets'] ?? [] as $candidate) {
             if (($candidate['name'] ?? null) === $asset) {
                 $this->assetUrl = (string) $candidate['browser_download_url'];
+                $this->assetApiUrl = isset($candidate['url']) ? (string) $candidate['url'] : null;
                 $this->digest = isset($candidate['digest']) ? (string) $candidate['digest'] : null;
 
                 return (string) $remote;
@@ -86,7 +89,9 @@ final class GithubReleaseStrategy implements StrategyInterface
             throw new RuntimeException('GitHub gave no SHA-256 digest for the release file, so it cannot be checked. Nothing was changed.');
         }
 
-        $phar = $this->http->get($this->assetUrl);
+        $phar = $this->http instanceof ReleaseHttpGet
+            ? $this->http->download($this->assetUrl, $this->assetApiUrl)
+            : $this->http->get($this->assetUrl);
         if (! hash_equals(substr($this->digest, 7), hash('sha256', $phar))) {
             throw new RuntimeException('The downloaded file does not match the SHA-256 digest of the release. Nothing was changed.');
         }

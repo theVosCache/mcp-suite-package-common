@@ -14,6 +14,8 @@ use TheVosCache\McpSuite\Common\Home\ToolHome;
 use TheVosCache\McpSuite\Common\Setup\BasicSetup;
 use TheVosCache\McpSuite\Common\Setup\SetupDefinition;
 use TheVosCache\McpSuite\Common\Time\LocalTime;
+use TheVosCache\McpSuite\Common\Update\GhCli;
+use TheVosCache\McpSuite\Common\Update\GhHttpGet;
 use TheVosCache\McpSuite\Common\Update\GithubReleaseStrategy;
 use TheVosCache\McpSuite\Common\Update\HttpGet;
 use TheVosCache\McpSuite\Common\Update\StreamHttpGet;
@@ -34,7 +36,11 @@ final class CommonServiceProvider extends ServiceProvider
         $this->app->bindIf(SetupDefinition::class, BasicSetup::class);
         $this->app->bindIf(GitDescribe::class, fn () => new ProcessGitDescribe($this->app->basePath()));
         $this->app->bindIf(BuildRunner::class, ArtisanBuildRunner::class);
-        $this->app->bindIf(HttpGet::class, fn () => new StreamHttpGet($this->app->make(Tool::class)->name.'-self-update'));
+        $this->app->bindIf(HttpGet::class, function () {
+            $tool = $this->app->make(Tool::class);
+
+            return new GhHttpGet(new StreamHttpGet($tool->name.'-self-update'), new GhCli, explode('/', (string) $tool->repository)[0]);
+        });
         $this->app->bindIf(GithubReleaseStrategy::class);
         $this->app->bindIf('mcp-suite-common.env_file', fn () => $this->app->environmentFilePath());
         $this->app->bindIf('mcp-suite-common.builds_path', fn () => $this->app->basePath('builds'));

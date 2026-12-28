@@ -5,6 +5,21 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `self-update` goes through the `gh` CLI first, when it is installed and logged in: GitHub then allows 5,000 requests an
+  hour instead of 60 per IP address, and the releases of a private repository are found too. It takes the login of the
+  repository's owner when `gh` has it, else the active one. Without `gh`, without a login, or when a `gh` call fails, it
+  works as before; when that fails as well, the message gives both reasons. `gh` never asks anything, and the token only
+  goes in the environment of the `gh` process. A tool has nothing to configure.
+- `Update\ReleaseHttpGet`, an `HttpGet` that also gets the address of a release file in GitHub's API. `HttpGet` itself did
+  not change: a tool that binds its own keeps working, with the browser address as before.
+
+### Changed
+- The default `HttpGet` is `Update\GhHttpGet`, around the `Update\StreamHttpGet` of before.
+- When GitHub's limit for requests without a login is reached, the message says until when, and that `gh auth login` avoids
+  it.
+- When GitHub shows no release, the message also says what to do when the repository is private.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
@@ -54,7 +69,8 @@ versions follow [semantic versioning](https://semver.org/).
 - `LocalTime` with the zone from `<TOOL>_TIMEZONE`.
 - The setup flow (`Setting`, `SetupDefinition`, `EnvFile`, `SetupGuard`, `GuardsSetup`, the `setup` command).
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.3...0.2.0
 [0.1.3]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.2...0.1.3
 [0.1.2]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.1...0.1.2
