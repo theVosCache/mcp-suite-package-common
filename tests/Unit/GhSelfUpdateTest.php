@@ -60,6 +60,7 @@ afterEach(function () {
     $this->gh?->restore();
     foreach (GH_FROM_THE_SHELL as $name) {
         putenv($name);
+        unset($_SERVER[$name]);
     }
 });
 
@@ -183,7 +184,9 @@ it('sends gh only to the API of GitHub', function () {
 
 it('keeps the user\'s own gh settings from getting in the way, and never lets gh ask', function () {
     foreach (GH_FROM_THE_SHELL as $name) {
+        // In both, as in a real process: Symfony only passes on what is in $_SERVER too.
         putenv("{$name}=from-the-shell");
+        $_SERVER[$name] = 'from-the-shell';
     }
     $this->gh = (new FakeGh)->loggedIn('theVosCache', 'owner-token')->answers($this->release, $this->new);
 
