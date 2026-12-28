@@ -10,6 +10,8 @@ use TheVosCache\McpSuite\Common\Commands\SelfUpdateCommand;
 use TheVosCache\McpSuite\Common\Home\HomeFolder;
 use TheVosCache\McpSuite\Common\Time\LocalTime;
 use TheVosCache\McpSuite\Common\Tool;
+use TheVosCache\McpSuite\Common\Update\GhHttpGet;
+use TheVosCache\McpSuite\Common\Update\HttpGet;
 
 afterEach(fn () => LocalTime::reset());
 
@@ -23,6 +25,12 @@ it('gives the tool its home and its commands once the Tool is bound', function (
 
     expect(app(HomeFolder::class)->path)->toBe($home)
         ->and(array_keys(Artisan::all()))->toContain('build', 'setup', 'self-update');
+});
+
+it('looks for updates through gh first', function () {
+    useTool(new Tool('demo', repository: 'theVosCache/demo', asset: 'demo'));
+
+    expect(app(HttpGet::class))->toBeInstanceOf(GhHttpGet::class);
 });
 
 it('leaves self-update out for a tool without a release source', function () {

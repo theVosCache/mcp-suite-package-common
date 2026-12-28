@@ -89,7 +89,7 @@ final class SelfUpdater
         $name = $this->tool->displayName;
         $latest = $this->strategy->latestRelease();
         if ($latest === null) {
-            return new UpdateResult(UpdateStatus::NoRelease, "There is no {$name} release yet.", $localVersion);
+            return new UpdateResult(UpdateStatus::NoRelease, "There is no {$name} release yet. If its repository is private: `gh auth login`, with an account that can see it.", $localVersion);
         }
 
         $local = Version::tryParse($localVersion);

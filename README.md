@@ -12,7 +12,7 @@
 | Secrets | `Secrets\SecretStore` | Secrets encrypted at rest with libsodium in `secrets.json`, the key in `secret.key` (both 0600); `SecretStore::inFolder($home, '<tool>')`. A value is never logged or shown; only the last four characters are listed. |
 | Home folder | `Home\ToolHome`, `Home\HomeFolder`, `Home\PharEnvironment` | `~/.<tool>` in the PHAR, `storage/<tool>` in a checkout, `<TOOL>_HOME` overrides; the PHAR reads its `.env` from the home. |
 | Version | `Version\Version`, `Version\BuildNumber`, `Version\BuildPlanner`, `build` | Semver with the date rule as build number: `0.4.0+2026.12.16.3`, between releases `0.4.1-dev+…`. |
-| Self-update | `Update\SelfUpdater`, `Update\GithubReleaseStrategy`, `self-update` | The latest GitHub release, SHA-256 checked, only newer; sudo only for the last step; a hook after the swap. |
+| Self-update | `Update\SelfUpdater`, `Update\GithubReleaseStrategy`, `Update\GhHttpGet`, `self-update` | The latest GitHub release, SHA-256 checked, only newer; through the `gh` CLI when it is logged in (more requests, private repositories), else without a login; sudo only for the last step; a hook after the swap. |
 | Local time | `Time\LocalTime` | Times shown in the user's zone: `<TOOL>_TIMEZONE`, else `TZ`, else `/etc/localtime`, else UTC. Display only. |
 | Setup | `Setup\*`, `setup`, `Console\GuardsSetup` | The settings a tool declares, the `.env` in the home (0600), the tool's own step, then `<TOOL>_SETUP_EXECUTED=true`; commands refused until then. |
 
@@ -24,7 +24,7 @@
 "repositories": [
     {"type": "vcs", "url": "git@github.com:theVosCache/mcp-suite-package-common.git"}
 ],
-"require": {"thevoscache/mcp-suite-common": "^0.1"}
+"require": {"thevoscache/mcp-suite-common": "^0.4"}
 ```
 
 The tool's service provider, in `register()`:
