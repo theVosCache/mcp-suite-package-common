@@ -2,7 +2,7 @@
     "name": "thevoscache/mcp-suite-common",
     "description": "The parts every mcp-suite tool shares: safe file writes, the home folder, versions and builds, self-update, local time and the setup flow.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.3",
         "ext-sodium": "*",

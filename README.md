@@ -65,3 +65,7 @@ composer install
 
 Tests run on PHP 8.3, 8.4 and 8.5 (CI); `composer.json` pins the platform to 8.3.0, so the lock file only holds
 packages that run on 8.3.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
