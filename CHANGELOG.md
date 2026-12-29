@@ -5,6 +5,8 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
 ### Changed
 - `build` gives plain versions, without a build number: `0.4.0` on a clean checkout of that version tag, any other build
   the next patch as `0.4.1-dev`. It no longer reads or writes `builds/.build-number`.
@@ -88,7 +90,8 @@ versions follow [semantic versioning](https://semver.org/).
 - `LocalTime` with the zone from `<TOOL>_TIMEZONE`.
 - The setup flow (`Setting`, `SetupDefinition`, `EnvFile`, `SetupGuard`, `GuardsSetup`, the `setup` command).
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.4.0...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.5.0...HEAD
+[0.5.0]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/theVosCache/mcp-suite-package-common/compare/0.1.3...0.2.0
