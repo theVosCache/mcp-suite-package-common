@@ -43,7 +43,6 @@ final class CommonServiceProvider extends ServiceProvider
         });
         $this->app->bindIf(GithubReleaseStrategy::class);
         $this->app->bindIf('mcp-suite-common.env_file', fn () => $this->app->environmentFilePath());
-        $this->app->bindIf('mcp-suite-common.builds_path', fn () => $this->app->basePath('builds'));
     }
 
     public function boot(): void

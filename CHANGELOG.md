@@ -5,6 +5,23 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- `build` gives plain versions, without a build number: `0.4.0` on a clean checkout of that version tag, any other build
+  the next patch as `0.4.1-dev`. It no longer reads or writes `builds/.build-number`.
+- `BuildPlanner::version()` takes only the latest tag, the exact tag and whether the checkout is clean.
+- `Version` still reads a version with a build number (`0.4.0+2026.12.16.3`) and ignores the number when it compares, so
+  installed tools and older releases keep working with `self-update`.
+
+### Removed
+- `Version\BuildNumber`, `Version::withBuild()` (`withoutBuild()` gives a version without its number) and the
+  `mcp-suite-common.builds_path` binding.
+
+### What a tool must change
+- Require `"thevoscache/mcp-suite-common": "^0.5"`: `^0.4` does not take this version.
+- Remove the step in `release.yml` that commits the build number to master, together with the file: without
+  `builds/.build-number` that step fails.
+- Remove the file `builds/.build-number`, and its exception `!/builds/.build-number` in `.gitignore` (`/builds/` is enough).
+
 ## [0.4.0] - 2026-12-28
 
 ### Added

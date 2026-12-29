@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Carbon;
-use TheVosCache\McpSuite\Common\Version\BuildNumber;
 use TheVosCache\McpSuite\Common\Version\Version;
 
 it('reads a semantic version with a pre-release and a build number', function () {
@@ -29,6 +27,8 @@ it('compares by semver precedence and ignores the build number', function (strin
     ['0.4.0+2026.12.16.1', '0.4.1-dev+2026.12.16.3'],
     ['0.4.1-dev+2026.12.16.3', '0.4.1+2026.12.17.1'],
     ['0.4.1-dev+2026.12.16.9', '0.4.1'],
+    ['0.4.0+2026.12.16.9', '0.4.1'],
+    ['0.4.0', '0.4.1-dev'],
     ['1.0.0-alpha', '1.0.0-alpha.1'],
     ['1.0.0-alpha.1', '1.0.0-alpha.beta'],
     ['1.0.0-beta.2', '1.0.0-beta.11'],
@@ -42,7 +42,8 @@ it('treats two builds of one version as the same version', function () {
 
     expect($a->isNewerThan($b))->toBeFalse()
         ->and($b->isNewerThan($a))->toBeFalse()
-        ->and($a->sameVersionAs($b))->toBeTrue();
+        ->and($a->sameVersionAs($b))->toBeTrue()
+        ->and($a->sameVersionAs(Version::parse('0.4.0')))->toBeTrue();
 });
 
 it('shows the version and the build number apart', function () {
@@ -50,17 +51,7 @@ it('shows the version and the build number apart', function () {
         ->and(Version::parse('0.4.0')->display())->toBe('0.4.0');
 });
 
-it('gives the next patch as a dev version', function () {
+it('gives the next patch as a dev version, and a version without its build number', function () {
     expect((string) Version::parse('0.4.0+2026.12.16.1')->nextDev())->toBe('0.4.1-dev')
-        ->and((string) Version::parse('0.4.0')->withBuild('2026.12.16.2'))->toBe('0.4.0+2026.12.16.2');
-});
-
-it('numbers builds by the date rule', function () {
-    $today = Carbon::parse('2026-12-16 10:00');
-
-    expect(BuildNumber::next(null, $today))->toBe('2026.12.16.1')
-        ->and(BuildNumber::next('2026.12.16.1', $today))->toBe('2026.12.16.2')
-        ->and(BuildNumber::next('2026.12.16.9', $today))->toBe('2026.12.16.10')
-        ->and(BuildNumber::next('2026.12.15.4', $today))->toBe('2026.12.16.1')
-        ->and(BuildNumber::next('garbage', $today))->toBe('2026.12.16.1');
+        ->and((string) Version::parse('0.5.0-beta.1+2026.12.16.1')->withoutBuild())->toBe('0.5.0-beta.1');
 });

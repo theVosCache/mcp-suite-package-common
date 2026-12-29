@@ -8,9 +8,8 @@ use InvalidArgumentException;
 use Stringable;
 
 /**
- * A semantic version (semver 2.0) with an optional pre-release (`-dev`) and build number (`+2026.12.16.3`). The build
- * number records when it was built; semver ignores it when it compares, so two builds of one version are the same
- * version.
+ * A semantic version (semver 2.0) with an optional pre-release (`-dev`). Builds up to common 0.4 also have a build
+ * number (`+2026.12.16.3`): it is still read, and ignored when versions are compared, as semver says.
  */
 final readonly class Version implements Stringable
 {
@@ -28,7 +27,7 @@ final readonly class Version implements Stringable
 
     public static function parse(string $text): self
     {
-        return self::tryParse($text) ?? throw new InvalidArgumentException("'{$text}' is not a version such as 0.4.0 or 0.4.1-dev+2026.12.16.3.");
+        return self::tryParse($text) ?? throw new InvalidArgumentException("'{$text}' is not a version such as 0.4.0 or 0.4.1-dev.");
     }
 
     public static function tryParse(string $text): ?self
@@ -105,9 +104,9 @@ final readonly class Version implements Stringable
         return count($mine) < count($theirs) ? -1 : 0;
     }
 
-    public function withBuild(?string $build): self
+    public function withoutBuild(): self
     {
-        return new self($this->major, $this->minor, $this->patch, $this->preRelease, $build);
+        return new self($this->major, $this->minor, $this->patch, $this->preRelease);
     }
 
     /**
@@ -119,7 +118,7 @@ final readonly class Version implements Stringable
     }
 
     /**
-     * For people: `0.4.0 (build 2026.12.16.3)`.
+     * For people: `0.4.0`, and an older build with its number: `0.4.0 (build 2026.12.16.3)`.
      */
     public function display(): string
     {
