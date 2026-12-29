@@ -51,7 +51,7 @@ it('replaces the PHAR with a newer release and runs the hook after the swap', fu
         ->and(fileperms($current) & 0777)->toBe(0755);
 });
 
-it('takes a release over a dev build of the same version', function () {
+it('takes a release over a dev build of the same version, with or without a build number', function (string $local) {
     $folder = temporaryFolder();
     $current = makePhar($folder.'/demo.phar', 'old');
     $new = file_get_contents(makePhar($folder.'/new.phar', 'new'));
@@ -59,8 +59,8 @@ it('takes a release over a dev build of the same version', function () {
     $http->respond(LATEST, githubRelease('0.4.1', 'demo', $new));
     $http->respond('https://github.com/download/0.4.1/demo', $new);
 
-    expect($updater->run($current, '0.4.1-dev+2026.12.16.3')->status)->toBe(UpdateStatus::Updated);
-});
+    expect($updater->run($current, $local)->status)->toBe(UpdateStatus::Updated);
+})->with(['0.4.1-dev', '0.4.1-dev+2026.12.16.3', '0.4.0+2026.12.16.3']);
 
 it('changes nothing when the release is the same, older, or missing', function (string $local, ?string $tag, UpdateStatus $status) {
     $current = makePhar(temporaryFolder().'/demo.phar', 'old');
@@ -76,6 +76,8 @@ it('changes nothing when the release is the same, older, or missing', function (
         ->and($result->message)->not->toBe('');
 })->with([
     'same version, other build' => ['0.4.0+2026.12.16.2', '0.4.0', UpdateStatus::UpToDate],
+    'same version' => ['0.4.0', '0.4.0', UpdateStatus::UpToDate],
+    'dev build after the release' => ['0.4.1-dev', '0.4.0', UpdateStatus::LocalNewer],
     'older release' => ['0.5.0+2026.12.16.1', '0.4.0', UpdateStatus::LocalNewer],
     'a date build of before' => ['2026.12.14.3', '0.4.0', UpdateStatus::LocalNewer],
     'no release yet' => ['0.4.0', null, UpdateStatus::NoRelease],

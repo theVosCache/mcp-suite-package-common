@@ -11,7 +11,7 @@
 | Log | `Support\LogFile` | A private log file, one line per entry, started again past a maximum size. |
 | Secrets | `Secrets\SecretStore` | Secrets encrypted at rest with libsodium in `secrets.json`, the key in `secret.key` (both 0600); `SecretStore::inFolder($home, '<tool>')`. A value is never logged or shown; only the last four characters are listed. |
 | Home folder | `Home\ToolHome`, `Home\HomeFolder`, `Home\PharEnvironment` | `~/.<tool>` in the PHAR, `storage/<tool>` in a checkout, `<TOOL>_HOME` overrides; the PHAR reads its `.env` from the home. |
-| Version | `Version\Version`, `Version\BuildNumber`, `Version\BuildPlanner`, `build` | Semver with the date rule as build number: `0.4.0+2026.12.16.3`, between releases `0.4.1-dev+…`. |
+| Version | `Version\Version`, `Version\BuildPlanner`, `build` | Plain semver: `0.4.0` on a clean checkout of that tag, any other build is the next patch as `0.4.1-dev`. |
 | Self-update | `Update\SelfUpdater`, `Update\GithubReleaseStrategy`, `Update\GhHttpGet`, `self-update` | The latest GitHub release, SHA-256 checked, only newer; through the `gh` CLI when it is logged in (more requests, private repositories), else without a login; sudo only for the last step; a hook after the swap. |
 | Local time | `Time\LocalTime` | Times shown in the user's zone: `<TOOL>_TIMEZONE`, else `TZ`, else `/etc/localtime`, else UTC. Display only. |
 | Setup | `Setup\*`, `setup`, `Console\GuardsSetup` | The settings a tool declares, the `.env` in the home (0600), the tool's own step, then `<TOOL>_SETUP_EXECUTED=true`; commands refused until then. |
@@ -24,7 +24,7 @@
 "repositories": [
     {"type": "vcs", "url": "git@github.com:theVosCache/mcp-suite-package-common.git"}
 ],
-"require": {"thevoscache/mcp-suite-common": "^0.4"}
+"require": {"thevoscache/mcp-suite-common": "^0.5"}
 ```
 
 The tool's service provider, in `register()`:
@@ -50,14 +50,10 @@ from the list, so the package's command is the one that runs.
 `extra.laravel.providers`). It does nothing until the tool binds its `Tool`; then it gives `HomeFolder`, sets the
 display zone, and registers `build`, `setup` and (with a repository and asset) `self-update` (also `selfupdate`).
 
-The build number's date is the user's local date (`LocalTime`), not UTC. The last number is kept in
-`builds/.build-number`. Commit that file, so a build on another machine or in CI continues the count. A tool that
-ignores its PHARs ignores the folder's contents, not the file:
-
-```gitignore
-/builds/*
-!/builds/.build-number
-```
+`build` takes the version from git and keeps nothing itself, so a tool can ignore the whole `/builds/` folder and CI has
+nothing to commit after a release. Two local builds between the same releases have the same version. A version with a
+build number (`0.4.0+2026.12.16.3`, from builds with common 0.4 or older) is still read, and the number is ignored when
+versions are compared, so `self-update` goes from such a build to a plain release.
 
 ## Develop
 
