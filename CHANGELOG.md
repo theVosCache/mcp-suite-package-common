@@ -5,6 +5,8 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
 ### Added
 - `Install\HomebrewCask`: whether the tool runs from a Homebrew cask (`<prefix>/Caskroom/<token>/<version>/`, with
   Homebrew's receipt), with the prefix, the token, the version and the link in `<prefix>/bin`.
