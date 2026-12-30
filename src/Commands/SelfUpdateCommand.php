@@ -6,6 +6,7 @@ namespace TheVosCache\McpSuite\Common\Commands;
 
 use Illuminate\Console\Command;
 use Phar;
+use TheVosCache\McpSuite\Common\Install\HomebrewCask;
 use TheVosCache\McpSuite\Common\Tool;
 use TheVosCache\McpSuite\Common\Update\AfterUpdate;
 use TheVosCache\McpSuite\Common\Update\SelfUpdater;
@@ -13,7 +14,8 @@ use TheVosCache\McpSuite\Common\Update\UpdateStatus;
 
 /**
  * Updates the built PHAR to the tool's latest GitHub release. After the swap nothing new may load from the PHAR, so
- * the tool's AfterUpdate gets ready first, and the end is printed with plain fwrite and exit.
+ * the tool's AfterUpdate gets ready first, and the end is printed with plain fwrite and exit. A tool that Homebrew
+ * installed is left to Homebrew.
  */
 final class SelfUpdateCommand extends Command
 {
@@ -29,6 +31,13 @@ final class SelfUpdateCommand extends Command
         $phar = Phar::running(false);
         if ($phar === '') {
             $this->error("Only the built {$tool->displayName} updates itself. In a checkout, use git pull.");
+
+            return self::FAILURE;
+        }
+
+        $cask = HomebrewCask::fromPath($phar);
+        if ($cask !== null) {
+            $this->error($cask->updateMessage());
 
             return self::FAILURE;
         }

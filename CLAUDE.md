@@ -12,11 +12,11 @@
   `Tool` or an interface the tool binds.
 
 ## Commands
-- `./vendor/bin/pest` must pass before anything is reported as done (CI runs it on PHP 8.3, 8.4 and 8.5).
+- `./vendor/bin/pest` must pass before anything is reported as done (CI runs it on PHP 8.3, 8.4, 8.5 and 8.6).
 - `./vendor/bin/pint` formats; CI runs `pint --test`.
 
 ## Conventions
-- PHP 8.3 to 8.5: `config.platform.php` is 8.3.0; no 8.4-only language features. `declare(strict_types=1)` in every
+- PHP 8.3 to 8.6: `config.platform.php` is 8.3.0; no 8.4-only language features. `declare(strict_types=1)` in every
   file (a test checks it). `final` classes.
 - Built on Illuminate (support, console), not on the Laravel Zero framework, so tests run on Orchestra Testbench.
 - Tests: `useTool(new Tool('demo'), [...env])` restarts the app as a demo tool with a temporary home;

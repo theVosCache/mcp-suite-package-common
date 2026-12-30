@@ -29,18 +29,36 @@ afterEach(function () {
 });
 
 /**
- * A real PHAR at $path that prints $says when run. PHARs can only be written with phar.readonly off, so a separate
+ * A real PHAR at $path that prints $says when run, or one with these files, of which index.php runs. PHARs can only be written with phar.readonly off, so a separate
  * PHP process makes it.
+ *
+ * @param  array<string, string>|null  $files
  */
-function makePhar(string $path, string $says): string
+function makePhar(string $path, string $says, ?array $files = null): string
 {
-    $script = '$p = new Phar($argv[1]); $p->addFromString("index.php", "<?php echo ".var_export($argv[2], true).";"); $p->setStub($p->createDefaultStub("index.php"));';
-    exec(escapeshellarg(PHP_BINARY).' -d phar.readonly=0 -r '.escapeshellarg($script).' '.escapeshellarg($path).' '.escapeshellarg($says), $output, $code);
-    if ($code !== 0) {
+    $script = '$p = new Phar($argv[1]); foreach (json_decode($argv[2], true) as $name => $code) { $p->addFromString($name, $code); } $p->setStub($p->createDefaultStub("index.php"));';
+    exec(escapeshellarg(PHP_BINARY).' -d phar.readonly=0 -r '.escapeshellarg($script).' '.escapeshellarg($path).' '.escapeshellarg(json_encode($files ?? ['index.php' => '<?php echo '.var_export($says, true).';'], JSON_THROW_ON_ERROR)), $output, $exit);
+    if ($exit !== 0) {
         throw new RuntimeException('Could not make a PHAR: '.implode("\n", $output));
     }
 
     return $path;
+}
+
+/**
+ * A temporary Homebrew prefix with a file of a cask in it, and the link in `bin`. Returns the prefix.
+ */
+function caskPrefix(string $token = 'demo', string $version = '1.0.0', string $file = 'demo'): string
+{
+    $prefix = (string) realpath(temporaryFolder());
+    mkdir("{$prefix}/bin");
+    mkdir("{$prefix}/Caskroom/{$token}/{$version}", recursive: true);
+    mkdir("{$prefix}/Caskroom/{$token}/.metadata");
+    file_put_contents("{$prefix}/Caskroom/{$token}/.metadata/INSTALL_RECEIPT.json", '{}');
+    file_put_contents("{$prefix}/Caskroom/{$token}/{$version}/{$file}", 'the tool');
+    symlink("{$prefix}/Caskroom/{$token}/{$version}/{$file}", "{$prefix}/bin/{$file}");
+
+    return $prefix;
 }
 
 /**

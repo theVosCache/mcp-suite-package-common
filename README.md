@@ -13,8 +13,9 @@
 | Home folder | `Home\ToolHome`, `Home\HomeFolder`, `Home\PharEnvironment` | `~/.<tool>` in the PHAR, `storage/<tool>` in a checkout, `<TOOL>_HOME` overrides; the PHAR reads its `.env` from the home. |
 | Version | `Version\Version`, `Version\BuildPlanner`, `build` | Plain semver: `0.4.0` on a clean checkout of that tag, any other build is the next patch as `0.4.1-dev`. |
 | Self-update | `Update\SelfUpdater`, `Update\GithubReleaseStrategy`, `Update\GhHttpGet`, `self-update` | The latest GitHub release, SHA-256 checked, only newer; through the `gh` CLI when it is logged in (more requests, private repositories), else without a login; sudo only for the last step; a hook after the swap. |
+| Homebrew | `Install\HomebrewCask` | Whether the tool runs from a cask (`running()`), its prefix, token, version and the link in `<prefix>/bin`. There `self-update` changes nothing and names the `brew upgrade --cask` command. |
 | Local time | `Time\LocalTime` | Times shown in the user's zone: `<TOOL>_TIMEZONE`, else `TZ`, else `/etc/localtime`, else UTC. Display only. |
-| Setup | `Setup\*`, `setup`, `Console\GuardsSetup` | The settings a tool declares, the `.env` in the home (0600), the tool's own step, then `<TOOL>_SETUP_EXECUTED=true`; commands refused until then. |
+| Setup | `Setup\*`, `setup`, `Console\GuardsSetup` | The settings a tool declares, the `.env` in the home (0600), the tool's own step, then `<TOOL>_SETUP_EXECUTED=true`; commands refused until then (`serve:stop` always runs). |
 
 ## Use it in a tool
 
@@ -24,7 +25,7 @@
 "repositories": [
     {"type": "vcs", "url": "git@github.com:theVosCache/mcp-suite-package-common.git"}
 ],
-"require": {"thevoscache/mcp-suite-common": "^0.5"}
+"require": {"thevoscache/mcp-suite-common": "^0.6"}
 ```
 
 The tool's service provider, in `register()`:
@@ -63,7 +64,7 @@ composer install
 ./vendor/bin/pint
 ```
 
-Tests run on PHP 8.3, 8.4 and 8.5 (CI); `composer.json` pins the platform to 8.3.0, so the lock file only holds
+Tests run on PHP 8.3, 8.4, 8.5 and 8.6 (CI); `composer.json` pins the platform to 8.3.0, so the lock file only holds
 packages that run on 8.3.
 
 ## License
