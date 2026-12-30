@@ -13,8 +13,8 @@ use TheVosCache\McpSuite\Common\Tool;
  */
 final class SetupGuard
 {
-    /** Commands that always run, also before setup. */
-    public const ALWAYS = ['setup', 'list', 'help', 'completion', '_complete', 'self-update', 'selfupdate', 'build', 'app:build'];
+    /** Commands that always run, also before setup (Homebrew runs `serve:stop` before it removes a version). */
+    public const ALWAYS = ['setup', 'list', 'help', 'completion', '_complete', 'self-update', 'selfupdate', 'serve:stop', 'build', 'app:build'];
 
     public function __construct(private readonly Tool $tool, private readonly SetupDefinition $definition) {}
 

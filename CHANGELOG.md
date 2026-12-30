@@ -5,8 +5,19 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `Install\HomebrewCask`: whether the tool runs from a Homebrew cask (`<prefix>/Caskroom/<token>/<version>/`, with
+  Homebrew's receipt), with the prefix, the token, the version and the link in `<prefix>/bin`.
+- `serve:stop` runs before `setup` too: Homebrew runs it before it removes a version.
+- The tests run on PHP 8.6 too.
+
 ### Changed
+- `self-update` of a tool that Homebrew installed changes nothing. It fails with
+  `Installed with Homebrew. Update with: brew upgrade --cask <token>`. Elsewhere it works as before.
 - The license is MIT, see `LICENSE`. It was `proprietary`.
+
+### What a tool must change
+- Require `"thevoscache/mcp-suite-common": "^0.6"`: `^0.5` does not take this version.
 
 ## [0.5.0] - 2026-12-29
 

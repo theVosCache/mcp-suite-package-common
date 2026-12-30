@@ -152,3 +152,16 @@ it('builds the sudo command with the old PHAR kept next to it', function () {
     expect($command[0])->toBe('sudo')
         ->and($command)->toContain('/usr/local/bin/demo', '/usr/local/bin/demo-old.phar', '/tmp/x/new.phar');
 });
+
+it('leaves a tool that Homebrew installed alone, also when it is started through a link', function (string $path) {
+    $prefix = caskPrefix();
+    [$updater, $http] = updater();
+    $http->respond(LATEST, githubRelease('9.0.0', 'demo', 'new'));
+
+    $result = $updater->run("{$prefix}/{$path}", '1.0.0');
+
+    expect($result->status)->toBe(UpdateStatus::Failed)
+        ->and($result->message)->toBe('Installed with Homebrew. Update with: brew upgrade --cask demo')
+        ->and(file_get_contents("{$prefix}/Caskroom/demo/1.0.0/demo"))->toBe('the tool')
+        ->and($http->asked)->toBe([]);
+})->with(['Caskroom/demo/1.0.0/demo', 'bin/demo']);

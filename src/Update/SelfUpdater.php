@@ -6,6 +6,7 @@ namespace TheVosCache\McpSuite\Common\Update;
 
 use Closure;
 use Humbug\SelfUpdate\Updater;
+use TheVosCache\McpSuite\Common\Install\HomebrewCask;
 use TheVosCache\McpSuite\Common\Tool;
 use TheVosCache\McpSuite\Common\Version\Version;
 use Throwable;
@@ -39,6 +40,10 @@ final class SelfUpdater
         UpdateStatus::Updated;
 
         $target = realpath($pharPath) ?: $pharPath;
+        $cask = HomebrewCask::fromPath($target);
+        if ($cask !== null) {
+            return new UpdateResult(UpdateStatus::Failed, $cask->updateMessage(), $localVersion);
+        }
         $withSudo = ! is_writable($target) || ! is_writable(dirname($target));
         $work = $withSudo ? $this->copyToTemp($target) : $target;
         if ($work === null) {
